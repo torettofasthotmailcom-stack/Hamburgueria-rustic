@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rústico Burger's — Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0a08;
+    --surface: #161210;
+    --card: #1e1915;
+    --border: #2e2620;
+    --accent: #e85d04;
+    --accent2: #f48c06;
+    --gold: #faa307;
+    --text: #f0e6d3;
+    --muted: #9a8878;
+    --white: #fff8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 60px 20px 50px;
+    background: linear-gradient(180deg, #1a0e08 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--gold), var(--accent), transparent);
+  }
+
+  .logo-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 14px;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(64px, 14vw, 120px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--white);
+    text-shadow: 0 0 60px rgba(232,93,4,0.3);
+    opacity: 0;
+    animation: fadeUp 0.6s 0.4s forwards;
+  }
+
+  .hero h1 span {
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 12px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.6s forwards;
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.8s forwards;
+  }
+
+  .badge {
+    background: rgba(232,93,4,0.1);
+    border: 1px solid rgba(232,93,4,0.3);
+    color: var(--accent2);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 2px;
+  }
+
+  .hours-bar {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .hours-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hours-item .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 2px;
+    color: var(--white);
+    padding: 48px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* MENU CARDS */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+
+  .burger-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 20px 20px 20px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .burger-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+    transform-origin: bottom;
+  }
+
+  .burger-card:hover { border-color: rgba(232,93,4,0.4); transform: translateY(-1px); }
+  .burger-card:hover::before { transform: scaleY(1); }
+  .burger-card.selected { border-color: var(--accent); background: rgba(232,93,4,0.07); }
+  .burger-card.selected::before { transform: scaleY(1); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--white);
+    line-height: 1.1;
+  }
+
+  .card-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+
+  .card-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: rgba(250,163,7,0.15);
+    color: var(--gold);
+    border: 1px solid rgba(250,163,7,0.3);
+    padding: 2px 10px;
+    border-radius: 2px;
+    margin-top: 10px;
+  }
+
+  /* DUPLO TOGGLE */
+  .duplo-option {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: none;
+    gap: 10px;
+  }
+
+  .duplo-option.visible { display: flex; }
+
+  .duplo-btn {
+    flex: 1;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+  }
+
+  .duplo-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .duplo-btn.active { background: var(--accent); border-color: var(--accent); color: var(--white); }
+
+  /* PEDIDO SECTION */
+  .pedido-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    margin-bottom: 40px;
+  }
+
+  .pedido-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+
+  .field-group {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input, textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    padding: 12px 16px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus { border-color: var(--accent); }
+  input::placeholder, textarea::placeholder { color: #3d3530; }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* RESUMO */
+  .resumo-box {
+    background: rgba(232,93,4,0.05);
+    border: 1px solid rgba(232,93,4,0.2);
+    border-radius: 3px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  .resumo-box.visible { display: block; }
+
+  .resumo-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .resumo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .resumo-item:last-child { border-bottom: none; }
+  .resumo-price { color: var(--accent); }
+
+  /* BTN */
+  .btn-whatsapp {
+    width: 100%;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border: none;
+    color: white;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    padding: 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: opacity 0.2s, transform 0.15s;
+    text-decoration: none;
+  }
+
+  .btn-whatsapp:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-whatsapp:active { transform: translateY(0); }
+
+  .btn-whatsapp svg { width: 22px; height: 22px; fill: white; flex-shrink: 0; }
+
+  .btn-whatsapp:disabled {
+    background: var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* CLOSED NOTICE */
+  .closed-notice {
+    display: none;
+    background: rgba(255,60,0,0.08);
+    border: 1px solid rgba(255,60,0,0.25);
+    color: #ff6b4a;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-align: center;
+    padding: 14px;
+    border-radius: 3px;
+    margin-bottom: 16px;
+  }
+
+  .closed-notice.visible { display: block; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  footer strong { color: var(--accent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* EMPTY STATE */
+  .empty-cart {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #3d3530;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--accent);
+    color: white;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 600px) {
+    .menu-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="logo-tag">Delivery · Santa Rita, Alto Paraná</div>
+  <h1>Rústico<br><span>Burger's</span></h1>
+  <p class="hero-sub">Artesanal · Bruto · Feito na Chapa</p>
+  <div class="hero-badges">
+    <span class="badge">🔥 160g Blend</span>
+    <span class="badge">🧀 Cheddar Artesanal</span>
+    <span class="badge">🍞 Brioche Selado</span>
+  </div>
+</div>
+
+<!-- HORÁRIOS -->
+<div class="hours-bar">
+  <div class="hours-item"><span class="dot"></span> Seg–Sex: 19h às 23h</div>
+  <div class="hours-item"><span class="dot"></span> Sáb–Dom: 18h às 23h30</div>
+</div>
+
+<div class="container">
+
+  <!-- MENU -->
+  <div class="section-title">Cardápio</div>
+
+  <div class="menu-grid" id="menuGrid">
+
+    <!-- Burger Raiz -->
+    <div class="burger-card" data-id="raiz" data-name="Burger Raiz" data-price="30000" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-name">Burger Raiz</div>
+        <div class="card-price">Gs 30.000</div>
+      </div>
+      <div class="card-desc">Blend 160g · Queijo cheddar · Molho especial da casa · Pão brioche selado na chapa</div>
+      <div class="card-tag">🍔 Clássico</div>
+      <div class="duplo-option" id="duplo-raiz">
+        <button class="duplo-btn active" onclick="setDuplo(event,'raiz',false)">Simples</button>
+        <button class="duplo-btn" onclick="setDuplo(event,'raiz',true)">Duplo +Gs 12.000</button>
+      </div>
+    </div>
+
+    <!-- American Burger -->
+    <div class="burger-card" data-id="american" data-name="American Burger" data-price="32000" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-name">American Burger</div>
+        <div class="card-price">Gs 32.000</div>
+      </div>
+      <div class="card-desc">Blend 160g · Alface · Tomate · Cebola roxa · Molho especial · Pão brioche selado</div>
+      <div class="card-tag">🇺🇸 American Style</div>
+      <div class="duplo-option" id="duplo-american">
+        <button class="duplo-btn active" onclick="setDuplo(event,'american',false)">Simples</button>
+        <button class="duplo-btn" onclick="setDuplo(event,'american',true)">Duplo +Gs 12.000</button>
+      </div>
+    </div>
+
+    <!-- Rústico Clássico -->
+    <div class="burger-card" data-id="classico" data-name="Rústico Clássico" data-price="35000" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-name">Rústico Clássico</div>
+        <div class="card-price">Gs 35.000</div>
+      </div>
+      <div class="card-desc">Blend 160g · Bacon crocante · Cheddar · Molho especial caprichado · Pão selado na chapa</div>
+      <div class="card-tag">🥓 Com Bacon</div>
+      <div class="duplo-option" id="duplo-classico">
+        <button class="duplo-btn active" onclick="setDuplo(event,'classico',false)">Simples</button>
+        <button class="duplo-btn" onclick="setDuplo(event,'classico',true)">Duplo +Gs 12.000</button>
+      </div>
+    </div>
+
+    <!-- Quarteto Bruto -->
+    <div class="burger-card" data-id="quarteto" data-name="Quarteto Bruto" data-price="40000" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-name">Quarteto Bruto</div>
+        <div class="card-price">Gs 40.000</div>
+      </div>
+      <div class="card-desc">Blend 160g · Cheddar · Mussarella · Provolone · Catupiry · Molho especial · Pão selado</div>
+      <div class="card-tag">🧀 4 Queijos</div>
+      <div class="duplo-option" id="duplo-quarteto">
+        <button class="duplo-btn active" onclick="setDuplo(event,'quarteto',false)">Simples</button>
+        <button class="duplo-btn" onclick="setDuplo(event,'quarteto',true)">Duplo +Gs 12.000</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PEDIDO -->
+  <div class="section-title">Seu Pedido</div>
+
+  <div class="pedido-section">
+    <div class="pedido-title">Finalizar Pedido</div>
+
+    <!-- Resumo do carrinho -->
+    <div class="resumo-box" id="resumoBox">
+      <div class="resumo-label">Itens selecionados</div>
+      <div id="resumoItems"><div class="empty-cart">Nenhum item selecionado</div></div>
+    </div>
+
+    <div class="resumo-box visible" id="resumoTotal" style="display:none">
+      <div class="resumo-item">
+        <span>Total</span>
+        <span class="resumo-price" id="totalPrice">Gs 0</span>
+      </div>
+    </div>
+
+    <!-- Dados do cliente -->
+    <div class="field-group">
+      <label>Seu Nome</label>
+      <input type="text" id="nomeInput" placeholder="Ex: João Silva">
+    </div>
+
+    <div class="field-group">
+      <label>WhatsApp / Telefone</label>
+      <input type="tel" id="whatsInput" placeholder="Ex: +595 982 000000">
+    </div>
+
+    <div class="field-group">
+      <label>Endereço de Entrega</label>
+      <input type="text" id="enderecoInput" placeholder="Rua, número, bairro...">
+    </div>
+
+    <div class="field-group">
+      <label>Observações (opcional)</label>
+      <textarea id="obsInput" placeholder="Ex: sem cebola, ponto da carne..."></textarea>
+    </div>
+
+    <div class="closed-notice" id="closedNotice">
+      ⚠️ No momento estamos fechados. Aguarde nosso horário de funcionamento!
+    </div>
+
+    <button class="btn-whatsapp" id="btnEnviar" onclick="enviarPedido()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Enviar Pedido via WhatsApp
+    </button>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Rústico Burger's</strong> · Santa Rita, Alto Paraná · Somente Delivery
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Dados do menu
+  const menuData = {
+    raiz:     { name: 'Burger Raiz',     price: 30000, duplo: false },
+    american: { name: 'American Burger', price: 32000, duplo: false },
+    classico: { name: 'Rústico Clássico',price: 35000, duplo: false },
+    quarteto: { name: 'Quarteto Bruto',  price: 40000, duplo: false },
+  };
+
+  let selectedItems = {};
+
+  function toggleCard(card) {
+    const id = card.dataset.id;
+    const duploEl = document.getElementById('duplo-' + id);
+
+    if (card.classList.contains('selected')) {
+      card.classList.remove('selected');
+      duploEl.classList.remove('visible');
+      delete selectedItems[id];
+    } else {
+      card.classList.add('selected');
+      duploEl.classList.add('visible');
+      selectedItems[id] = { ...menuData[id] };
+    }
+    updateResumo();
+  }
+
+  function setDuplo(e, id, isDuplo) {
+    e.stopPropagation();
+    const btns = document.querySelectorAll(`#duplo-${id} .duplo-btn`);
+    btns.forEach((b, i) => b.classList.toggle('active', i === (isDuplo ? 1 : 0)));
+    if (selectedItems[id]) {
+      selectedItems[id].duplo = isDuplo;
+    }
+    updateResumo();
+  }
+
+  function formatGs(val) {
+    return 'Gs ' + val.toLocaleString('es-PY');
+  }
+
+  function updateResumo() {
+    const box = document.getElementById('resumoBox');
+    const itemsEl = document.getElementById('resumoItems');
+    const totalBox = document.getElementById('resumoTotal');
+    const totalEl = document.getElementById('totalPrice');
+
+    const keys = Object.keys(selectedItems);
+
+    if (keys.length === 0) {
+      box.classList.remove('visible');
+      totalBox.style.display = 'none';
+      itemsEl.innerHTML = '<div class="empty-cart">Nenhum item selecionado</div>';
+      return;
+    }
+
+    box.classList.add('visible');
+    totalBox.style.display = 'block';
+
+    let total = 0;
+    let html = '';
+
+    keys.forEach(id => {
+      const item = selectedItems[id];
+      const price = item.price + (item.duplo ? 12000 : 0);
+      total += price;
+      const label = item.name + (item.duplo ? ' (Duplo)' : '');
+      html += `<div class="resumo-item"><span>${label}</span><span class="resumo-price">${formatGs(price)}</span></div>`;
+    });
+
+    itemsEl.innerHTML = html;
+    totalEl.textContent = formatGs(total);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function isOpen() {
+    const now = new Date();
+    const day = now.getDay(); // 0=dom, 1=seg...6=sab
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const time = h * 60 + m;
+
+    if (day >= 1 && day <= 5) { // seg-sex
+      return time >= 19*60 && time < 23*60;
+    } else { // sab-dom
+      return time >= 18*60 && time < 23*60+30;
+    }
+  }
+
+  function enviarPedido() {
+    const nome = document.getElementById('nomeInput').value.trim();
+    const whats = document.getElementById('whatsInput').value.trim();
+    const endereco = document.getElementById('enderecoInput').value.trim();
+    const obs = document.getElementById('obsInput').value.trim();
+    const keys = Object.keys(selectedItems);
+
+    if (keys.length === 0) { showToast('Selecione ao menos um item!'); return; }
+    if (!nome) { showToast('Informe seu nome!'); return; }
+    if (!endereco) { showToast('Informe o endereço de entrega!'); return; }
+
+    let total = 0;
+    let itensTexto = keys.map(id => {
+      const item = selectedItems[id];
+      const price = item.price + (item.duplo ? 12000 : 0);
+      total += price;
+      return `• ${item.name}${item.duplo ? ' (Duplo)' : ''} — ${formatGs(price)}`;
+    }).join('\n');
+
+    const msg = [
+      '🍔 *RÚSTICO BURGER\'S — NOVO PEDIDO*',
+      '',
+      `👤 *Nome:* ${nome}`,
+      whats ? `📱 *WhatsApp:* ${whats}` : '',
+      `📍 *Endereço:* ${endereco}`,
+      '',
+      '*Pedido:*',
+      itensTexto,
+      '',
+      `💰 *Total: ${formatGs(total)}*`,
+      obs ? `\n📝 *Obs:* ${obs}` : '',
+      '',
+      '---',
+      'Pedido feito pelo site 🚀'
+    ].filter(l => l !== undefined && l !== null).join('\n');
+
+    const encoded = encodeURIComponent(msg);
+    window.open(`https://wa.me/595982968980?text=${encoded}`, '_blank');
+  }
+
+  // Verifica se está aberto
+  window.addEventListener('DOMContentLoaded', () => {
+    const notice = document.getElementById('closedNotice');
+    if (!isOpen()) notice.classList.add('visible');
+  });
+</script>
+</body>
+</html>
